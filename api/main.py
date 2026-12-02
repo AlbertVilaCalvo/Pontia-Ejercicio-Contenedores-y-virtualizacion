@@ -16,15 +16,20 @@ def get_notes(filter_query: Annotated[FilterParams, Query()]) -> list[dict]:
 def get_note(note_id: int) -> dict:
     return {"id": note_id, "title": f"Note {note_id}"}
 
+class NoteCreate(BaseModel):
+    title: str
+    content: str
+    deadline: str | None = None
+
 @app.post("/notes")
-def create_note(title: str, content: str, deadline: str) -> dict:
+def create_note(note: NoteCreate) -> dict:
     note_id = 3 # TODO
     return {
         "id": note_id,
-        "title": title,
-        "content": content,
+        "title": note.title,
+        "content": note.content,
         "completed": False,
-        "deadline": deadline
+        "deadline": note.deadline
     }
 
 class NoteUpdate(TypedDict, total=False):
