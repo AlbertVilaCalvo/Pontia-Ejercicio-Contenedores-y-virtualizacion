@@ -1,7 +1,7 @@
-from typing import Annotated
+from typing import Annotated, TypedDict
 
-from fastapi import FastAPI, Query
-from pydantic import BaseModel, Field, field_validator, model_validator
+from fastapi import Body, FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
@@ -27,33 +27,20 @@ def create_note(title: str, content: str, deadline: str) -> dict:
         "deadline": deadline
     }
 
-class NoteUpdate(BaseModel):
-    title: str | None = None
-    content: str | None = None
-    completed: bool | None = None
-    deadline: str | None = None
-
-    # The fields "title", "content", "completed" may be omitted but cannot
-    # be null. "deadline" null is accepted (unsets the deadline).
-    @field_validator("title", "content", "completed")
-    @classmethod
-    def reject_null(cls, value):
-        if value is None:
-            raise ValueError(f"Field {cls.__name__} cannot be null")
-        return value
-
-    @model_validator(mode="after")
-    def require_at_least_one_field(self) -> NoteUpdate:
-        if not self.model_fields_set:
-            raise ValueError("At least one field must be provided")
-        return self
+class NoteUpdate(TypedDict, total=False):
+    title: str
+    content: str
+    completed: bool
+    deadline: str | None
 
 @app.patch("/notes/{note_id}")
-def update_note(note_id: int, note_update: NoteUpdate) -> dict:
+def update_note(note_id: int, note_update: Annotated[NoteUpdate, Body()]) -> dict:
+    if not note_update:
+        raise HTTPException(status_code=422, detail="At least one field must be provided")
     return {
         "id": note_id,
-        "title": note_update.title,
-        "content": note_update.content,
-        "completed": note_update.completed,
-        "deadline": note_update.deadline
+        "title": "TODO",
+        "content": "TODO",
+        "completed": True,
+        "deadline": None
     }
