@@ -22,7 +22,7 @@ def get_notes(
         current_date = date.today().isoformat()
         notes = session.exec(
             select(Note)
-            .where(col(Note.deadline) <= current_date)
+            .where(col(Note.deadline) < current_date)
             .limit(20)
         )
     else:
