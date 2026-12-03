@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Annotated, TypedDict
+from typing import Annotated, Literal, TypedDict
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, status
 from pydantic import BaseModel, Field
@@ -115,3 +115,19 @@ def update_note(
     session.commit()
     session.refresh(note_db)
     return note_db
+
+
+class NoteDeleteResponse(TypedDict):
+    ok: Literal[True]
+
+@app.delete("/notes/{note_id}")
+def delete_note(
+    note_id: int,
+    session: SessionDep,
+) -> NoteDeleteResponse:
+    note_db = session.get(Note, note_id)
+    if not note_db:
+        raise HTTPException(status_code=404, detail=f"Note with id {note_id} not found")
+    session.delete(note_db)
+    session.commit()
+    return {"ok": True}

@@ -59,9 +59,18 @@ def test_update_note() -> None:
     assert "completed" in note
     assert note["completed"] is True
 
+def test_delete_note() -> None:
+    response = requests.delete(f"{BASE_URL}/notes/4")
+    assert response.status_code == 200 or response.status_code == 404
+    if response.status_code == 200:
+        note = response.json()
+        assert "ok" in note
+        assert note["ok"] is True
+
 
 test_get_all_notes()
 test_get_expired_notes()
 test_get_note_by_id()
 test_create_note()
 test_update_note()
+test_delete_note()
