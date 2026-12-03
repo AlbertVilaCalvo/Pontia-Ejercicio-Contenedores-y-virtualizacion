@@ -1,14 +1,22 @@
-from datetime import date
 from typing import Annotated, Literal, TypedDict
 
-from fastapi import APIRouter, Body, HTTPException, Query, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlmodel import col, select
 
 from api.database import SessionDep
-from api.models import MIN_NOTE_TEXT_LENGTH, Note
+from api.models import Note
+from api.repositories.notes import NoteRepository
+from api.schemas import NoteCreate, NoteUpdate
+from api.services.notes import NoteNotFoundError, NoteService
 
 router = APIRouter()
+
+
+def get_note_service(session: SessionDep) -> NoteService:
+    repository = NoteRepository(session)
+    return NoteService(repository)
+
+NoteServiceDep = Annotated[NoteService, Depends(get_note_service)]
 
 
 class FilterParams(BaseModel):
@@ -16,77 +24,43 @@ class FilterParams(BaseModel):
 
 @router.get("/notes")
 def get_notes(
-    session: SessionDep,
+    service: NoteServiceDep,
     filter_query: Annotated[FilterParams, Query()]
 ) -> list[Note]:
-    if filter_query.expired:
-        current_date = date.today()
-        notes = session.exec(
-            select(Note)
-            .where(col(Note.deadline) < current_date)
-            .limit(20)
-        )
-    else:
-        notes = session.exec(select(Note).limit(20))
-    return list(notes.all())
+    return service.list_notes(expired=filter_query.expired)
 
 
 @router.get("/notes/{note_id}")
 def get_note(
     note_id: int,
-    session: SessionDep
+    service: NoteServiceDep
 ) -> Note:
-    note = session.get(Note, note_id)
-    if not note:
-        raise HTTPException(status_code=404, detail=f"Note with id {note_id} not found")
-    return note
+    try:
+        return service.get_note(note_id)
+    except NoteNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
-
-class NoteCreate(BaseModel):
-    title: str = Field(min_length=MIN_NOTE_TEXT_LENGTH)
-    content: str = Field(min_length=MIN_NOTE_TEXT_LENGTH)
-    deadline: date | None = None
 
 @router.post("/notes", status_code=status.HTTP_201_CREATED)
 def create_note(
     note_create: NoteCreate,
-    session: SessionDep
+    service: NoteServiceDep
 ) -> Note:
-    note = Note(
-        title=note_create.title,
-        content=note_create.content,
-        completed=False,
-        deadline=note_create.deadline
-    )
-    session.add(note)
-    session.commit()
-    session.refresh(note)
-    return note
+    return service.create_note(note_create)
 
-
-class NoteUpdate(TypedDict, total=False):
-    title: Annotated[str, Field(min_length=MIN_NOTE_TEXT_LENGTH)]
-    content: Annotated[str, Field(min_length=MIN_NOTE_TEXT_LENGTH)]
-    completed: bool
-    deadline: date | None
 
 @router.patch("/notes/{note_id}")
 def update_note(
     note_id: int,
-    session: SessionDep,
-    note_update: Annotated[NoteUpdate, Body()]
+    note_update: Annotated[NoteUpdate, Body()],
+    service: NoteServiceDep
 ) -> Note:
     if not note_update:
         raise HTTPException(status_code=422, detail="At least one field must be provided")
-    note_db = session.get(Note, note_id)
-    if not note_db:
-        raise HTTPException(status_code=404, detail=f"Note with id {note_id} not found")
-    for key, value in note_update.items():
-        setattr(note_db, key, value)
-    session.add(note_db)
-    session.commit()
-    session.refresh(note_db)
-    return note_db
+    try:
+        return service.update_note(note_id, note_update)
+    except NoteNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 
 class NoteDeleteResponse(TypedDict):
@@ -95,11 +69,10 @@ class NoteDeleteResponse(TypedDict):
 @router.delete("/notes/{note_id}")
 def delete_note(
     note_id: int,
-    session: SessionDep,
+    service: NoteServiceDep
 ) -> NoteDeleteResponse:
-    note_db = session.get(Note, note_id)
-    if not note_db:
-        raise HTTPException(status_code=404, detail=f"Note with id {note_id} not found")
-    session.delete(note_db)
-    session.commit()
-    return {"ok": True}
+    try:
+        service.delete_note(note_id)
+        return {"ok": True}
+    except NoteNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
