@@ -12,15 +12,15 @@ class NoteRepository:
     def get(self, note_id: int) -> Note | None:
         return self.session.get(Note, note_id)
 
-    def get_all(self) -> list[Note]:
-        return list(self.session.exec(select(Note).limit(20)))
+    def get_all(self, limit: int = 20) -> list[Note]:
+        return list(self.session.exec(select(Note).limit(limit)))
 
-    def get_expired(self) -> list[Note]:
+    def get_expired(self, limit: int = 20) -> list[Note]:
         current_date = date.today()
         return list(self.session.exec(
             select(Note)
             .where(col(Note.deadline) < current_date)
-            .limit(20))
+            .limit(limit))
         )
 
     def create(self, note: Note) -> Note:
