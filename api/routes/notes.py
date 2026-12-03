@@ -5,7 +5,8 @@ from fastapi import APIRouter, Body, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlmodel import col, select
 
-from api.database import MIN_NOTE_TEXT_LENGTH, Note, SessionDep
+from api.database import SessionDep
+from api.models import MIN_NOTE_TEXT_LENGTH, Note
 
 router = APIRouter()
 
