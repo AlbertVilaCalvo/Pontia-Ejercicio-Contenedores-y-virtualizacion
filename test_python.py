@@ -116,6 +116,12 @@ def test_delete_note(note_id: int) -> None:
     assert response.status_code == 200
     assert response.json()["ok"] is True
 
+def test_complete_note(note_id: int) -> None:
+    response = requests.post(f"{BASE_URL}/notes/{note_id}/complete")
+    assert response.status_code == 200
+    note = response.json()
+    assert note["id"] == note_id
+    assert note["completed"] is True
 
 def main() -> None:
     note_id = test_create_note()
@@ -128,6 +134,7 @@ def main() -> None:
         test_update_note(note_id)
         test_update_note_invalid_missing_title_content(note_id)
         test_update_note_invalid_invalid_date_format(note_id)
+        test_complete_note(note_id)
     finally:
         test_delete_note(note_id)
     test_get_note_not_found(note_id)

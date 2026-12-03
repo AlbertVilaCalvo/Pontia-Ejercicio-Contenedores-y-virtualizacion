@@ -40,3 +40,8 @@ class NoteService:
     def delete_note(self, note_id: int) -> None:
         note = self.get_note(note_id)
         self.note_repository.delete(note)
+
+    def complete_note(self, note_id: int) -> Note:
+        note = self.get_note(note_id)
+        note.mark_complete()
+        return self.note_repository.update(note)

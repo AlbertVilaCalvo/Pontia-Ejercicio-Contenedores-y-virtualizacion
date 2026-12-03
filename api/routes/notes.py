@@ -76,3 +76,11 @@ def delete_note(
         return {"ok": True}
     except NoteNotFoundError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.post("/notes/{note_id}/complete")
+def complete_note(note_id: int, service: NoteServiceDep) -> Note:
+    try:
+        return service.complete_note(note_id)
+    except NoteNotFoundError as e:
+        raise HTTPException(status_code=404, detail=str(e))
