@@ -8,10 +8,12 @@ from sqlmodel import Session, SQLModel, col, create_engine, select
 
 # https://fastapi.tiangolo.com/tutorial/sql-databases
 
+MIN_NOTE_TEXT_LENGTH = 4
+
 class Note(SQLModel, table=True):
     id: int | None = SQLField(default=None, primary_key=True)
-    title: str
-    content: str
+    title: str = SQLField(min_length=MIN_NOTE_TEXT_LENGTH)
+    content: str = SQLField(min_length=MIN_NOTE_TEXT_LENGTH)
     completed: bool
     deadline: str | None = SQLField(default=None, index=True)
 
@@ -71,8 +73,8 @@ def get_note(
 
 
 class NoteCreate(BaseModel):
-    title: str
-    content: str
+    title: str = Field(min_length=MIN_NOTE_TEXT_LENGTH)
+    content: str = Field(min_length=MIN_NOTE_TEXT_LENGTH)
     deadline: str | None = None
 
 @app.post("/notes", status_code=status.HTTP_201_CREATED)
@@ -93,8 +95,8 @@ def create_note(
 
 
 class NoteUpdate(TypedDict, total=False):
-    title: str
-    content: str
+    title: Annotated[str, Field(min_length=MIN_NOTE_TEXT_LENGTH)]
+    content: Annotated[str, Field(min_length=MIN_NOTE_TEXT_LENGTH)]
     completed: bool
     deadline: str | None
 

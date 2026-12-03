@@ -50,6 +50,11 @@ def test_create_note() -> None:
     assert "content" in note
     assert "completed" in note
 
+def test_create_note_invalid() -> None:
+    payload = {"title": "", "content": ""}
+    response = requests.post(f"{BASE_URL}/notes", json=payload)
+    assert response.status_code == 422
+
 def test_update_note() -> None:
     payload = {"completed": True}
     response = requests.patch(f"{BASE_URL}/notes/1", json=payload)
@@ -58,6 +63,11 @@ def test_update_note() -> None:
     assert "id" in note
     assert "completed" in note
     assert note["completed"] is True
+
+def test_update_note_invalid() -> None:
+    payload = {"title": "", "content": ""}
+    response = requests.patch(f"{BASE_URL}/notes/1", json=payload)
+    assert response.status_code == 422
 
 def test_delete_note() -> None:
     response = requests.delete(f"{BASE_URL}/notes/4")
@@ -72,5 +82,7 @@ test_get_all_notes()
 test_get_expired_notes()
 test_get_note_by_id()
 test_create_note()
+test_create_note_invalid()
 test_update_note()
+test_update_note_invalid()
 test_delete_note()
