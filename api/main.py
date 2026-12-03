@@ -1,6 +1,6 @@
 from typing import Annotated, TypedDict
 
-from fastapi import Body, FastAPI, HTTPException, Query
+from fastapi import Body, FastAPI, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 app = FastAPI()
@@ -21,7 +21,7 @@ class NoteCreate(BaseModel):
     content: str
     deadline: str | None = None
 
-@app.post("/notes")
+@app.post("/notes", status_code=status.HTTP_201_CREATED)
 def create_note(note: NoteCreate) -> dict:
     note_id = 3 # TODO
     return {
