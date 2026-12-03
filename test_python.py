@@ -1,0 +1,50 @@
+import requests
+
+# To run the tests, start the FastAPI server:
+# uv run fastapi dev
+# Then run this script:
+# uv run test_python.py
+
+BASE_URL = "http://127.0.0.1:8000"
+
+def test_get_notes() -> None:
+    response = requests.get(f"{BASE_URL}/notes")
+    assert response.status_code == 200
+    notes = response.json()
+    assert isinstance(notes, list)
+    for note in notes:
+        assert "id" in note
+        assert "title" in note
+
+def test_get_note_by_id() -> None:
+    response = requests.get(f"{BASE_URL}/notes/1")
+    assert response.status_code == 200
+    note = response.json()
+    assert isinstance(note, dict)
+    assert "id" in note
+    assert "title" in note
+
+def test_create_note() -> None:
+    payload = {"title": "Test Note", "content": "This is a test note."}
+    response = requests.post(f"{BASE_URL}/notes", json=payload)
+    assert response.status_code == 201
+    note = response.json()
+    assert "id" in note
+    assert "title" in note
+    assert "content" in note
+    assert "completed" in note
+
+def test_update_note() -> None:
+    payload = {"completed": True}
+    response = requests.patch(f"{BASE_URL}/notes/1", json=payload)
+    assert response.status_code == 200
+    note = response.json()
+    assert "id" in note
+    assert "completed" in note
+    assert note["completed"] is True
+
+
+test_get_notes()
+test_get_note_by_id()
+test_create_note()
+test_update_note()
