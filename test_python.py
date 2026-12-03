@@ -1,3 +1,5 @@
+from datetime import date
+
 import requests
 
 # To run the tests, start the FastAPI server:
@@ -7,7 +9,7 @@ import requests
 
 BASE_URL = "http://127.0.0.1:8000"
 
-def test_get_notes() -> None:
+def test_get_all_notes() -> None:
     response = requests.get(f"{BASE_URL}/notes")
     assert response.status_code == 200
     notes = response.json()
@@ -15,6 +17,18 @@ def test_get_notes() -> None:
     for note in notes:
         assert "id" in note
         assert "title" in note
+        assert "content" in note
+        assert "completed" in note
+
+def test_get_expired_notes() -> None:
+    response = requests.get(f"{BASE_URL}/notes?expired=true")
+    assert response.status_code == 200
+    notes = response.json()
+    assert isinstance(notes, list)
+    current_date = date.today().isoformat()
+    for note in notes:
+        assert "deadline" in note
+        assert note["deadline"] < current_date
 
 def test_get_note_by_id() -> None:
     response = requests.get(f"{BASE_URL}/notes/1")
@@ -23,6 +37,8 @@ def test_get_note_by_id() -> None:
     assert isinstance(note, dict)
     assert "id" in note
     assert "title" in note
+    assert "content" in note
+    assert "completed" in note
 
 def test_create_note() -> None:
     payload = {"title": "Test Note", "content": "This is a test note."}
@@ -44,7 +60,8 @@ def test_update_note() -> None:
     assert note["completed"] is True
 
 
-test_get_notes()
+test_get_all_notes()
+test_get_expired_notes()
 test_get_note_by_id()
 test_create_note()
 test_update_note()

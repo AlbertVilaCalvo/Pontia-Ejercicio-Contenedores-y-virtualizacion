@@ -1,9 +1,10 @@
+from datetime import date
 from typing import Annotated, TypedDict
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlmodel import Field as SQLField
-from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel import Session, SQLModel, col, create_engine, select
 
 # https://fastapi.tiangolo.com/tutorial/sql-databases
 
@@ -39,14 +40,22 @@ def on_startup():
 
 
 class FilterParams(BaseModel):
-    deadline: str | None = Field(default=None, description="Deadline for the note in YYYY-MM-DD format")
+    expired: bool | None = Field(default=None, description="Filter notes that are expired as of the given date")
 
 @app.get("/notes")
 def get_notes(
     session: SessionDep,
     filter_query: Annotated[FilterParams, Query()]
 ) -> list[Note]:
-    notes = session.exec(select(Note).limit(20))
+    if filter_query.expired:
+        current_date = date.today().isoformat()
+        notes = session.exec(
+            select(Note)
+            .where(col(Note.deadline) <= current_date)
+            .limit(20)
+        )
+    else:
+        notes = session.exec(select(Note).limit(20))
     return list(notes.all())
 
 
