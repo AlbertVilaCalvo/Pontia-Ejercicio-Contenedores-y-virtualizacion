@@ -40,6 +40,10 @@ def test_get_note_by_id() -> None:
     assert "content" in note
     assert "completed" in note
 
+def test_get_note_not_found() -> None:
+    response = requests.get(f"{BASE_URL}/notes/99999")
+    assert response.status_code == 404
+
 def test_create_note() -> None:
     payload = {"title": "Test Note", "content": "This is a test note."}
     response = requests.post(f"{BASE_URL}/notes", json=payload)
