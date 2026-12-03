@@ -88,6 +88,11 @@ def test_create_note_invalid_missing_title_content() -> None:
     response = requests.post(f"{BASE_URL}/notes", json=payload)
     assert response.status_code == 422
 
+def test_create_note_invalid_short_title_with_whitespace() -> None:
+    payload = {"title": "  abc  ", "content": "This is a test note."}
+    response = requests.post(f"{BASE_URL}/notes", json=payload)
+    assert response.status_code == 422
+
 def test_update_note(note_id: int) -> None:
     payload = {"completed": True}
     response = requests.patch(f"{BASE_URL}/notes/{note_id}", json=payload)
@@ -119,6 +124,7 @@ def main() -> None:
         test_get_expired_notes()
         test_get_note_by_id(note_id)
         test_create_note_invalid_missing_title_content()
+        test_create_note_invalid_short_title_with_whitespace()
         test_update_note(note_id)
         test_update_note_invalid_missing_title_content(note_id)
         test_update_note_invalid_invalid_date_format(note_id)
