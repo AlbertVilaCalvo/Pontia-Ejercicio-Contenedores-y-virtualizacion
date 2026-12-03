@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 import requests
 
@@ -20,15 +20,42 @@ def test_get_all_notes() -> None:
         assert "content" in note
         assert "completed" in note
 
+def create_note_with_deadline(title: str, deadline: str | None) -> dict:
+    payload = {"title": title, "content": "This is a test note.", "deadline": deadline}
+    response = requests.post(f"{BASE_URL}/notes", json=payload)
+    assert response.status_code == 201
+    return response.json()
+
 def test_get_expired_notes() -> None:
-    response = requests.get(f"{BASE_URL}/notes?expired=true")
-    assert response.status_code == 200
-    notes = response.json()
-    assert isinstance(notes, list)
-    current_date = date.today().isoformat()
-    for note in notes:
-        assert "deadline" in note
-        assert note["deadline"] < current_date
+    today = date.today()
+    yesterday = today - timedelta(days=1)
+    created_ids: list[int] = []
+    try:
+        expired = create_note_with_deadline("Expired (due yesterday)", yesterday.isoformat())
+        created_ids.append(expired["id"])
+        assert expired["deadline"] == yesterday.isoformat()
+        due_today = create_note_with_deadline("Due today", today.isoformat())
+        created_ids.append(due_today["id"])
+        assert due_today["deadline"] == today.isoformat()
+        no_deadline = create_note_with_deadline("No deadline", None)
+        created_ids.append(no_deadline["id"])
+        assert no_deadline["deadline"] is None
+
+        response = requests.get(f"{BASE_URL}/notes?expired=true")
+        assert response.status_code == 200
+        notes = response.json()
+        assert isinstance(notes, list)
+        returned_ids = [note["id"] for note in notes]
+        assert expired["id"] in returned_ids
+        assert due_today["id"] not in returned_ids
+        assert no_deadline["id"] not in returned_ids
+        for note in notes:
+            assert note.get("deadline") is not None
+            assert note["deadline"] < today.isoformat()
+    finally:
+        # Clean up created notes after the test
+        for note_id in created_ids:
+            test_delete_note(note_id)
 
 def test_get_note_by_id(note_id: int) -> None:
     response = requests.get(f"{BASE_URL}/notes/{note_id}")
