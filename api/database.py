@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Annotated
 
 from fastapi import Depends
@@ -13,7 +14,7 @@ class Note(SQLModel, table=True):
     title: str = SQLField(min_length=MIN_NOTE_TEXT_LENGTH)
     content: str = SQLField(min_length=MIN_NOTE_TEXT_LENGTH)
     completed: bool
-    deadline: str | None = SQLField(default=None, index=True)
+    deadline: date | None = SQLField(default=None, index=True)
 
 sqlite_file_name = "database.db"
 sqlite_url = f"sqlite:///{sqlite_file_name}"

@@ -54,7 +54,7 @@ def test_create_note() -> None:
     assert "content" in note
     assert "completed" in note
 
-def test_create_note_invalid() -> None:
+def test_create_note_invalid_missing_title_content() -> None:
     payload = {"title": "", "content": ""}
     response = requests.post(f"{BASE_URL}/notes", json=payload)
     assert response.status_code == 422
@@ -68,8 +68,13 @@ def test_update_note() -> None:
     assert "completed" in note
     assert note["completed"] is True
 
-def test_update_note_invalid() -> None:
+def test_update_note_invalid_missing_title_content() -> None:
     payload = {"title": "", "content": ""}
+    response = requests.patch(f"{BASE_URL}/notes/1", json=payload)
+    assert response.status_code == 422
+
+def test_update_note_invalid_invalid_date_format() -> None:
+    payload = {"title": "A title", "content": "Some content", "deadline": "invalid-date"}
     response = requests.patch(f"{BASE_URL}/notes/1", json=payload)
     assert response.status_code == 422
 
@@ -86,7 +91,8 @@ test_get_all_notes()
 test_get_expired_notes()
 test_get_note_by_id()
 test_create_note()
-test_create_note_invalid()
+test_create_note_invalid_missing_title_content()
 test_update_note()
-test_update_note_invalid()
+test_update_note_invalid_missing_title_content()
+test_update_note_invalid_invalid_date_format()
 test_delete_note()

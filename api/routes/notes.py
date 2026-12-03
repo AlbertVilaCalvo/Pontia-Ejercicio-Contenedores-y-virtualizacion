@@ -19,7 +19,7 @@ def get_notes(
     filter_query: Annotated[FilterParams, Query()]
 ) -> list[Note]:
     if filter_query.expired:
-        current_date = date.today().isoformat()
+        current_date = date.today()
         notes = session.exec(
             select(Note)
             .where(col(Note.deadline) < current_date)
@@ -44,7 +44,7 @@ def get_note(
 class NoteCreate(BaseModel):
     title: str = Field(min_length=MIN_NOTE_TEXT_LENGTH)
     content: str = Field(min_length=MIN_NOTE_TEXT_LENGTH)
-    deadline: str | None = None
+    deadline: date | None = None
 
 @router.post("/notes", status_code=status.HTTP_201_CREATED)
 def create_note(
@@ -67,7 +67,7 @@ class NoteUpdate(TypedDict, total=False):
     title: Annotated[str, Field(min_length=MIN_NOTE_TEXT_LENGTH)]
     content: Annotated[str, Field(min_length=MIN_NOTE_TEXT_LENGTH)]
     completed: bool
-    deadline: str | None
+    deadline: date | None
 
 @router.patch("/notes/{note_id}")
 def update_note(
