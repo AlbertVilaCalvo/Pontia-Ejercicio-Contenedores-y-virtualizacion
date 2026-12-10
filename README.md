@@ -31,6 +31,12 @@ Format:
 uv run ruff format
 ```
 
+Lint:
+
+```shell
+uv run ruff check
+```
+
 ## Endpoints
 
 - **GET /notes**: Retrieve a list of notes, optionally filtered by expiration (`expired=true`).

@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated, TypedDict
 
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, StringConstraints
 
 from api.models import MIN_NOTE_TEXT_LENGTH
 

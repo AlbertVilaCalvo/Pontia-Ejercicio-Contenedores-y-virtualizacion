@@ -10,6 +10,9 @@ dependencies = [
 [tool.fastapi]
 entrypoint = "api.main:app"
 
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
 [dependency-groups]
 dev = [
     "ruff>=0.17.6",
