@@ -25,6 +25,12 @@ uv run fastapi dev
 uv run test_python.py
 ```
 
+Format:
+
+```shell
+uv run ruff format
+```
+
 ## Endpoints
 
 - **GET /notes**: Retrieve a list of notes, optionally filtered by expiration (`expired=true`).

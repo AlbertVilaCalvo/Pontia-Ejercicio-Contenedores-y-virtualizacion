@@ -5,6 +5,7 @@ from sqlmodel import SQLModel
 
 MIN_NOTE_TEXT_LENGTH = 4
 
+
 class Note(SQLModel, table=True):
     id: int | None = SQLField(default=None, primary_key=True)
     title: str = SQLField(min_length=MIN_NOTE_TEXT_LENGTH)

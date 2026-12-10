@@ -16,25 +16,26 @@ def get_note_service(session: SessionDep) -> NoteService:
     repository = NoteRepository(session)
     return NoteService(repository)
 
+
 NoteServiceDep = Annotated[NoteService, Depends(get_note_service)]
 
 
 class FilterParams(BaseModel):
-    expired: bool | None = Field(default=None, description="Filter notes that are expired as of the given date")
+    expired: bool | None = Field(
+        default=None,
+        description="Filter notes that are expired as of the given date",
+    )
+
 
 @router.get("/notes")
 def get_notes(
-    service: NoteServiceDep,
-    filter_query: Annotated[FilterParams, Query()]
+    service: NoteServiceDep, filter_query: Annotated[FilterParams, Query()]
 ) -> list[Note]:
     return service.list_notes(expired=filter_query.expired)
 
 
 @router.get("/notes/{note_id}")
-def get_note(
-    note_id: int,
-    service: NoteServiceDep
-) -> Note:
+def get_note(note_id: int, service: NoteServiceDep) -> Note:
     try:
         return service.get_note(note_id)
     except NoteNotFoundError as e:
@@ -42,10 +43,7 @@ def get_note(
 
 
 @router.post("/notes", status_code=status.HTTP_201_CREATED)
-def create_note(
-    note_create: NoteCreate,
-    service: NoteServiceDep
-) -> Note:
+def create_note(note_create: NoteCreate, service: NoteServiceDep) -> Note:
     return service.create_note(note_create)
 
 
@@ -53,10 +51,12 @@ def create_note(
 def update_note(
     note_id: int,
     note_update: Annotated[NoteUpdate, Body()],
-    service: NoteServiceDep
+    service: NoteServiceDep,
 ) -> Note:
     if not note_update:
-        raise HTTPException(status_code=422, detail="At least one field must be provided")
+        raise HTTPException(
+            status_code=422, detail="At least one field must be provided"
+        )
     try:
         return service.update_note(note_id, note_update)
     except NoteNotFoundError as e:
@@ -66,11 +66,9 @@ def update_note(
 class NoteDeleteResponse(TypedDict):
     ok: Literal[True]
 
+
 @router.delete("/notes/{note_id}")
-def delete_note(
-    note_id: int,
-    service: NoteServiceDep
-) -> NoteDeleteResponse:
+def delete_note(note_id: int, service: NoteServiceDep) -> NoteDeleteResponse:
     try:
         service.delete_note(note_id)
         return {"ok": True}

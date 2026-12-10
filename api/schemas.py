@@ -13,10 +13,12 @@ NoteText = Annotated[
     StringConstraints(strip_whitespace=True, min_length=MIN_NOTE_TEXT_LENGTH),
 ]
 
+
 class NoteCreate(BaseModel):
     title: NoteText
     content: NoteText
     deadline: date | None = None
+
 
 class NoteUpdate(TypedDict, total=False):
     title: NoteText

@@ -17,10 +17,10 @@ class NoteRepository:
 
     def get_expired(self, limit: int = 20) -> list[Note]:
         current_date = date.today()
-        return list(self.session.exec(
-            select(Note)
-            .where(col(Note.deadline) < current_date)
-            .limit(limit))
+        return list(
+            self.session.exec(
+                select(Note).where(col(Note.deadline) < current_date).limit(limit)
+            )
         )
 
     def create(self, note: Note) -> Note:

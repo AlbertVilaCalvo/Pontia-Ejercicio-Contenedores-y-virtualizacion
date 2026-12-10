@@ -7,6 +7,7 @@ class NoteNotFoundError(Exception):
     def __init__(self, note_id: int) -> None:
         super().__init__(f"Note with id {note_id} not found")
 
+
 class NoteService:
     def __init__(self, note_repository: NoteRepository):
         self.note_repository = note_repository
@@ -27,7 +28,7 @@ class NoteService:
             title=note_create.title,
             content=note_create.content,
             completed=False,
-            deadline=note_create.deadline
+            deadline=note_create.deadline,
         )
         return self.note_repository.create(note)
 
