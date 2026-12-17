@@ -1,6 +1,10 @@
+import logging
+
 from api.models import Note
 from api.repositories.notes import NoteRepository
 from api.schemas import NoteCreate, NoteUpdate
+
+logger = logging.getLogger(__name__)
 
 
 class NoteNotFoundError(Exception):
@@ -15,6 +19,7 @@ class NoteService:
     def get_note(self, note_id: int) -> Note:
         note = self.note_repository.get(note_id)
         if note is None:
+            logger.warning("Note with id %d not found", note_id)
             raise NoteNotFoundError(note_id)
         return note
 
@@ -30,19 +35,26 @@ class NoteService:
             completed=False,
             deadline=note_create.deadline,
         )
-        return self.note_repository.create(note)
+        created_note = self.note_repository.create(note)
+        logger.info("Note with id %d created", created_note.id)
+        return created_note
 
     def update_note(self, note_id: int, note_update: NoteUpdate) -> Note:
         note = self.get_note(note_id)
         for field, value in note_update.items():
             setattr(note, field, value)
-        return self.note_repository.update(note)
+        updated_note = self.note_repository.update(note)
+        logger.info("Note with id %d updated", note_id)
+        return updated_note
 
     def delete_note(self, note_id: int) -> None:
         note = self.get_note(note_id)
         self.note_repository.delete(note)
+        logger.info("Note with id %d deleted", note_id)
 
     def complete_note(self, note_id: int) -> Note:
         note = self.get_note(note_id)
         note.mark_complete()
-        return self.note_repository.update(note)
+        completed_note = self.note_repository.update(note)
+        logger.info("Note with id %d marked as complete", note_id)
+        return completed_note
