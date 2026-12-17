@@ -21,12 +21,17 @@ class NoteService:
         if note is None:
             logger.warning("Note with id %d not found", note_id)
             raise NoteNotFoundError(note_id)
+        logger.info("Note with id %d retrieved", note_id)
         return note
 
     def list_notes(self, expired: bool | None = None) -> list[Note]:
         if expired:
-            return self.note_repository.get_expired()
-        return self.note_repository.get_all()
+            expired_notes = self.note_repository.get_expired()
+            logger.info("Retrieved %d expired notes", len(expired_notes))
+            return expired_notes
+        notes = self.note_repository.get_all()
+        logger.info("Retrieved %d notes", len(notes))
+        return notes
 
     def create_note(self, note_create: NoteCreate) -> Note:
         note = Note(
