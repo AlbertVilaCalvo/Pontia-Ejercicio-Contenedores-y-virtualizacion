@@ -1,0 +1,52 @@
+services:
+  backend:
+    build: ./backend
+    container_name: backend
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+    networks:
+      - mynet
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:18.7-alpine3.24
+    container_name: db
+    env_file:
+      - .env
+    # Required only to connect from the host machine (my Mac)
+    ports:
+      - '5432:5432'
+    # See PGDATA section at https://hub.docker.com/_/postgres#pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - mynet
+    # https://www.postgresql.org/docs/18/app-pg-isready.html
+    # https://docs.docker.com/reference/compose-file/interpolation/
+    # With ${...}, a variable exported in your shell takes precedence
+    # over .env in the healthcheck, while the db container still gets
+    # the .env values through env_file. With $$, both use the
+    # container's own values.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  # Named volume for PostgreSQL data persistence
+  # Stores database files on the host machine
+  # Ensures that data is not lost if the database
+  # container is removed or recreated
+  postgres_data:
+    driver: local
+
+# Estos dos contenedores deben coexistir en una misma red
+# creada por vosotros y deben comunicarse entre ellos
+# por el nombre que le asignéis al contenedor
+networks:
+  mynet:
